@@ -135,6 +135,22 @@ table.logtable button:hover { color: var(--ink); border-color: var(--ink-3); }
   table.logtable { min-width: 560px; }
 }
 
+/* a phone: stack each log row so no figure is cut and the Correct button is
+   never left off the right edge behind a horizontal scroll (brief trap 19). */
+@media screen and (max-width: 560px) {
+  table.logtable { min-width: 0; }
+  .logtable, .logtable tbody, .logtable tr, .logtable td { display: block; }
+  .logtable thead { display: none; }
+  .logtable tr { border-bottom: 1px solid var(--line-2); padding: 9px 0; }
+  .logtable tr.void { opacity: .75; }
+  .logtable tr > td { border: 0; padding: 3px 0; white-space: normal; text-align: left; }
+  .logtable td[data-label]::before { content: attr(data-label) ": "; font-family: var(--sans); color: var(--ink-3); }
+  .logtable td.num { text-align: right; }
+  .logtable td.num[data-label]::before { float: left; }
+  .logtable td:empty { display: none; }
+  .logtable button { margin-top: 6px; padding: 8px 14px; }
+}
+
 @media print {
   .tabs, .flash, .siteline, .btnrow, .toggles, form { display: none; }
   .panel { border: none; padding: 0; margin: 0; }

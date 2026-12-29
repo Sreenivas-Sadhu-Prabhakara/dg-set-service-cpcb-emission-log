@@ -350,6 +350,7 @@
     clear(body);
     byId("log-empty").hidden = resp.entries.length > 0;
     byId("log-empty").textContent = "No entries for this genset yet.";
+    var heads = byId("log-table").querySelectorAll("thead th");
     resp.entries.forEach(function (v) {
       var e = v.entry;
       var tr = el("tr", v.superseded ? "void" : null);
@@ -370,6 +371,12 @@
         act.appendChild(b);
       }
       tr.appendChild(act);
+      // Label each cell so the phone stack (thead is hidden there) still names
+      // every figure; without this the hours and the Correct button sit off the
+      // right edge of a 390px screen behind a horizontal scroll.
+      Array.prototype.forEach.call(tr.cells, function (c, i) {
+        if (heads[i] && heads[i].textContent) c.setAttribute("data-label", heads[i].textContent);
+      });
       body.appendChild(tr);
     });
   }

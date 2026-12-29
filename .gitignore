@@ -1,0 +1,19 @@
+# the built binary
+/dg-set-service-cpcb-emission-log
+/dg-set-service-cpcb-emission-log.exe
+
+# the log — these are the owner's gensets and running hours, never commit them
+*-data.json
+*-data.json.tmp-*
+dg-log.csv
+fleet.csv
+
+# scratch used by the local gate and test runs
+/.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

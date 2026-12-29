@@ -1,0 +1,143 @@
+/* DG Set Service & CPCB Emission Log — the few components the shared kit does
+   not carry: the status chips, the per-genset status cards, the retrofit
+   verdict panels, the log table and the rule cards. Everything is built from
+   the kit's own tokens, so light and dark both work without a second palette,
+   and every size is a class (never an injected inline style), so the strict
+   content policy in the page head stays strict. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel h4.sub { margin: 20px 0 6px; font-size: .9rem; }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.headline { font-size: 1.02rem; font-weight: 700; margin: 0 0 10px; }
+.chainline { font-size: .85rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px;
+  border: 1px solid var(--line); border-left: 3px solid var(--bad); background: var(--surface-2); color: var(--bad); }
+
+.siteline { display: grid; grid-template-columns: 1fr 190px; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 120px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); } .counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); } .counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); } .counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* traffic-light chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+.chip.grey::before { background: var(--ink-3); }
+
+.badge { display: inline-block; font-family: var(--mono); font-size: .66rem; padding: 2px 7px;
+  border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); }
+.badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+
+/* per-genset status cards (the board) */
+.gcard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 15px 17px; margin: 12px 0; border-left: 4px solid var(--line-2); }
+.gcard.red { border-left-color: var(--bad); }
+.gcard.amber { border-left-color: var(--warn); }
+.gcard.green { border-left-color: var(--ok); }
+.gcard.grey { border-left-color: var(--line-2); }
+.gcard .ghead { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.gcard .gname { font-weight: 700; font-size: 1rem; }
+.gcard .gsite { font-size: .82rem; color: var(--ink-3); }
+.gcard .gmeta { font-size: .8rem; color: var(--ink-3); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.gcard .dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 12px 0 0; }
+.gcard .dim .k { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.gcard .dim .v { font-size: .86rem; color: var(--ink-2); margin-top: 3px; }
+.gcard .flags { list-style: none; padding: 0; margin: 12px 0 0; }
+.gcard .flags li { font-size: .84rem; color: var(--ink-2); padding: 6px 0; border-top: 1px solid var(--line); }
+.gcard .flags li::before { content: "▸ "; color: var(--tool-text); }
+.gcard .gacts { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.gcard .gacts button { font: inherit; font-size: .78rem; cursor: pointer; padding: 5px 11px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.gcard .gacts button:hover { color: var(--ink); border-color: var(--ink-3); }
+.gcard .gacts button.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* retrofit verdict panel */
+.verdict { border-radius: var(--radius); border: 1px solid var(--line); padding: 16px 18px; margin: 10px 0; }
+.verdict.red { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 7%, var(--surface)); }
+.verdict.amber { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, var(--surface)); }
+.verdict.green { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.verdict.grey { border-color: var(--line-2); background: var(--surface-2); }
+.verdict .vhead { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.verdict .vname { font-weight: 700; }
+.verdict .vverdict { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; margin: 4px 0; }
+.verdict.red .vverdict { color: var(--bad); }
+.verdict .vreason { font-size: .9rem; color: var(--ink-2); }
+.verdict .vcite { font-size: .8rem; color: var(--ink-3); margin: 10px 0 0; }
+.verdict .vcite a { word-break: break-all; }
+.verdict .vfacts { font-size: .8rem; color: var(--ink-3); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.verdict .unver { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border-radius: 5px;
+  color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); background: var(--surface); }
+
+/* log table */
+.tablewrap { overflow-x: auto; }
+table.logtable { min-width: 680px; }
+table.logtable td.mono, table.logtable td.num { font-family: var(--mono); font-size: .8rem; }
+table.logtable tr.void td { color: var(--ink-3); text-decoration: line-through; }
+table.logtable tr.void td .tag2 { text-decoration: none; }
+table.logtable td .tag2 { display: inline-block; font-size: .72rem; color: var(--warn); }
+table.logtable button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.logtable button:hover { color: var(--ink); border-color: var(--ink-3); }
+.correcting { font-size: .85rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 12px;
+  border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--surface-2); color: var(--warn); }
+
+/* rule cards */
+.rule { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 13px 15px; margin: 10px 0; }
+.rule .rhead { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.rule .rname { font-weight: 700; }
+.rule .rbody { font-size: .84rem; color: var(--ink-2); margin: 6px 0 0; }
+.rule .rcite { font-size: .78rem; color: var(--ink-3); margin: 6px 0 0; }
+.rule .rcite a { word-break: break-all; }
+.rule .racts { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.rule .racts button { font: inherit; font-size: .78rem; cursor: pointer; padding: 5px 11px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.rule .racts button:hover { color: var(--ink); border-color: var(--ink-3); }
+.rule .racts button.danger:hover { color: var(--bad); border-color: var(--bad); }
+.rule .ok { color: var(--ok); } .rule .unconf { color: var(--warn); }
+
+.toggles { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 14px; }
+.toggles label { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); cursor: pointer; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 640px) {
+  .row2, .row3, .siteline { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+  table.logtable { min-width: 560px; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, .toggles, form { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .gcard, .verdict, .rule { break-inside: avoid; }
+  .hero .lede, .hero .who, .panel p.hint { display: none; }
+}

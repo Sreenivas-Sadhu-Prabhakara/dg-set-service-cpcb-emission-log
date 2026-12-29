@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>DG Set Service &amp; CPCB Emission Log · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DG Service &amp; Emission Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Diesel-generator AMC &amp; O&amp;M · India</p>
+    <h1>DG set service, running hours and CPCB emission compliance in one log</h1>
+    <p class="lede">One register per genset: an append-only running-hour and fuel log, a service schedule on the hours clock and the calendar clock at once, the SPCB retrofit (RECD) duty worked out from size, age and hours, and the Consent to Operate renewal tracked against the 2026 rules. It runs on your machine and sends nothing anywhere.</p>
+    <div class="who">
+      <span class="pill">Genset AMC and O&amp;M firms</span>
+      <span class="pill reg">CPCB IV+ (G.S.R. 804(E)/2022) · RECD state directions · Consent to Operate (G.S.R. 63(E)/2026)</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="site">Site <span class="hint">leave at all sites, or narrow to one</span></label>
+      <select id="site"></select>
+    </div>
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Fleet status</button>
+    <button type="button" data-tab="gensets" aria-pressed="false">Add or edit a genset</button>
+    <button type="button" data-tab="log" aria-pressed="false">Hour &amp; fuel log</button>
+    <button type="button" data-tab="recd" aria-pressed="false">Emission &amp; RECD</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── fleet status ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Which gensets need attention?</h2>
+    <p class="headline" id="fleet-headline"></p>
+    <p class="chainline" id="chain-line" hidden></p>
+    <div class="counts" id="board-counts"></div>
+    <div id="board-body"></div>
+    <p class="empty" id="board-empty" hidden>No gensets on the fleet yet. Add one under <strong>Add or edit a genset</strong>, then log its running hours.</p>
+    <p class="note">This answers only from what you have logged. A genset you have not added cannot appear; a running hour you have not entered is not counted. Where a fact is missing — no state set, no rule loaded, no hour reading — the genset is shown as <em>needing attention</em>, never as clear.</p>
+  </section>
+
+  <!-- ───────── add or edit a genset ───────── -->
+  <section class="card panel" id="panel-gensets" hidden>
+    <h2>Add or edit a genset</h2>
+    <form id="asset-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="a-id">Genset code <span class="hint">lower case, digits, hyphens; e.g. dg-plant-a-1</span></label>
+          <div class="inp"><input type="text" id="a-id" required placeholder="dg-plant-a-1"></div>
+        </div>
+        <div class="field">
+          <label for="a-site">Site <span class="hint">leave empty for the main one</span></label>
+          <div class="inp"><input type="text" id="a-site" placeholder="Plant A"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="a-make">Make</label>
+          <div class="inp"><input type="text" id="a-make" placeholder="Cummins"></div>
+        </div>
+        <div class="field">
+          <label for="a-model">Model</label>
+          <div class="inp"><input type="text" id="a-model" placeholder="C250 D5"></div>
+        </div>
+        <div class="field">
+          <label for="a-serial">Serial <span class="hint">kept local</span></label>
+          <div class="inp"><input type="text" id="a-serial"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="a-capacity">Rated capacity <span class="hint">kW — the figure the size bands use</span></label>
+          <div class="inp has-suf"><input type="text" id="a-capacity" inputmode="numeric" placeholder="250"><span class="suf">kW</span></div>
+        </div>
+        <div class="field">
+          <label for="a-manufactured">Manufactured on <span class="hint">drives age</span></label>
+          <div class="inp"><input type="date" id="a-manufactured"></div>
+        </div>
+        <div class="field">
+          <label for="a-commissioned">Commissioned on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="a-commissioned"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="a-state">State <span class="hint">selects the retrofit rule</span></label>
+          <select id="a-state"></select>
+        </div>
+        <div class="field">
+          <label for="a-norm">Emission norm it was certified to</label>
+          <select id="a-norm"></select>
+        </div>
+      </div>
+
+      <h3 class="sub">RECD / retrofit standing</h3>
+      <div class="row3">
+        <div class="field">
+          <label for="a-recd">Current standing</label>
+          <select id="a-recd"></select>
+        </div>
+        <div class="field">
+          <label for="a-recd-on">Fitted / done on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="a-recd-on"></div>
+        </div>
+        <div class="field">
+          <label for="a-recd-pct">Capture, if fitted <span class="hint">%</span></label>
+          <div class="inp has-suf"><input type="number" id="a-recd-pct" min="0" max="100" step="1"><span class="suf">%</span></div>
+        </div>
+      </div>
+
+      <h3 class="sub">Service schedule <span class="hint">leave at zero to use the fleet default</span></h3>
+      <div class="row3">
+        <div class="field">
+          <label for="a-svc-hours">Every <span class="hint">running hours</span></label>
+          <div class="inp has-suf"><input type="number" id="a-svc-hours" min="0" max="100000" step="1"><span class="suf">h</span></div>
+        </div>
+        <div class="field">
+          <label for="a-svc-months">Or every <span class="hint">months</span></label>
+          <div class="inp has-suf"><input type="number" id="a-svc-months" min="0" max="1200" step="1"><span class="suf">mo</span></div>
+        </div>
+        <div class="field">
+          <label for="a-svc-notice">Warn within <span class="hint">running hours</span></label>
+          <div class="inp has-suf"><input type="number" id="a-svc-notice" min="0" max="100000" step="1"><span class="suf">h</span></div>
+        </div>
+      </div>
+
+      <h3 class="sub">Consent to Operate (SPCB)</h3>
+      <p class="hint">Under the 2026 amendment (G.S.R. 63(E) of 23 January 2026) a Consent to Operate stays valid until cancelled, with a one-time fee covering 5 to 25 years. Older consents often still print a fixed validity date. Record whichever your consent carries — the tool watches the date you give it and does not assume a regime.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="c-number">Consent number <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="c-number"></div>
+        </div>
+        <div class="field">
+          <label for="c-authority">Issuing board</label>
+          <div class="inp"><input type="text" id="c-authority" placeholder="Maharashtra Pollution Control Board"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="c-granted">Granted on</label>
+          <div class="inp"><input type="date" id="c-granted"></div>
+        </div>
+        <div class="field">
+          <label for="c-printed">Printed valid until <span class="hint">older fixed-date consent</span></label>
+          <div class="inp"><input type="date" id="c-printed"></div>
+        </div>
+        <div class="field">
+          <label for="c-fee">Fee paid until <span class="hint">2026 one-time-fee period end</span></label>
+          <div class="inp"><input type="date" id="c-fee"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-docref">Where the consent paper is kept <span class="hint">a path or note; nothing is uploaded</span></label>
+        <div class="inp"><input type="text" id="c-docref" placeholder="consents/2026/mpcb-cto.pdf"></div>
+      </div>
+
+      <div class="field">
+        <label for="a-docref">Where the genset's papers are kept <span class="hint">a path or note</span></label>
+        <div class="inp"><input type="text" id="a-docref"></div>
+      </div>
+      <div class="field">
+        <label for="a-notes">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="a-notes"></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this genset</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+      <p class="note">Saving a genset code that is already on the fleet updates it. A genset's running hours are logged under <strong>Hour &amp; fuel log</strong>, not here.</p>
+    </form>
+  </section>
+
+  <!-- ───────── hour & fuel log ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Running-hour &amp; fuel log</h2>
+    <p class="hint">This log is append-only: a mistake is put right by a correction that supersedes the old line, which stays visible, struck through. Running hours and totals are worked out by replaying the lines that still stand. Each line is hash-chained so a change to the file can be detected.</p>
+    <div class="field">
+      <label for="log-asset">Genset</label>
+      <select id="log-asset"></select>
+    </div>
+
+    <form id="log-form" autocomplete="off">
+      <p class="correcting" id="log-correcting" hidden></p>
+      <div class="row3">
+        <div class="field">
+          <label for="log-type">Entry</label>
+          <select id="log-type">
+            <option value="reading">Hour-meter reading</option>
+            <option value="service">A service was done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="log-date">On <span class="hint">the day it happened</span></label>
+          <div class="inp"><input type="date" id="log-date"></div>
+        </div>
+        <div class="field">
+          <label for="log-hours">Hour meter <span class="hint">cumulative, whole hours</span></label>
+          <div class="inp has-suf"><input type="text" id="log-hours" inputmode="numeric" placeholder="12500"><span class="suf">h</span></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="log-fuel">Fuel added <span class="hint">optional, litres</span></label>
+          <div class="inp has-suf"><input type="text" id="log-fuel" inputmode="decimal" placeholder="200.00"><span class="suf">L</span></div>
+        </div>
+        <div class="field" id="log-svctype-field" hidden>
+          <label for="log-svctype">Service type <span class="hint">e.g. oil change, major</span></label>
+          <div class="inp"><input type="text" id="log-svctype" placeholder="oil &amp; filter change"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="log-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="log-note"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="log-save">Add to the log</button>
+        <button class="btn ghost" type="button" id="log-cancel-correct" hidden>Cancel correction</button>
+        <a class="btn ghost" id="log-export" href="api/log.csv">Download this log (CSV)</a>
+      </div>
+    </form>
+
+    <h3 class="sub">The log, newest first</h3>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown logtable" id="log-table">
+        <thead>
+          <tr><th>#</th><th>On</th><th class="num">Hours</th><th class="num">Fuel (L)</th><th>Type</th><th>Note</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="log-empty" hidden>No entries for this genset yet.</p>
+  </section>
+
+  <!-- ───────── emission & RECD ───────── -->
+  <section class="card panel" id="panel-recd" hidden>
+    <h2>Emission norms &amp; RECD retrofit</h2>
+    <p class="hint">The retrofit duty is worked out per genset from its size, age and running hours against the rule loaded for its state. There is no single national rule. Where no rule is loaded for a genset's state, the verdict says <strong>check your board</strong> — it never reads as "not required".</p>
+    <div id="recd-verdicts"></div>
+
+    <h3 class="sub">Retrofit rules by state</h3>
+    <p class="hint">Each rule carries the source it came from and the date of the order, and starts <strong>unconfirmed</strong>. A verdict from an unconfirmed rule is stamped so. Confirm a rule only once you have checked it against the current direction of your own State Pollution Control Board.</p>
+    <div class="btnrow" id="seed-buttons"></div>
+    <div id="rules-list"></div>
+
+    <h4 class="sub">Add or edit a rule of your own</h4>
+    <form id="rule-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="r-state">State</label>
+          <select id="r-state"></select>
+        </div>
+        <div class="field">
+          <label for="r-source">Source <span class="hint">the order or circular URL/reference</span></label>
+          <div class="inp"><input type="text" id="r-source"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-minkw">Size band from <span class="hint">kW</span></label>
+          <div class="inp has-suf"><input type="number" id="r-minkw" min="0" max="100000" step="1"><span class="suf">kW</span></div>
+        </div>
+        <div class="field">
+          <label for="r-maxkw">to <span class="hint">kW; 0 for no upper limit</span></label>
+          <div class="inp has-suf"><input type="number" id="r-maxkw" min="0" max="100000" step="1"><span class="suf">kW</span></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-age">Applies to sets older than <span class="hint">years; 0 if age is not a gate</span></label>
+          <div class="inp has-suf"><input type="number" id="r-age" min="0" max="200" step="1"><span class="suf">yr</span></div>
+        </div>
+        <div class="field">
+          <label for="r-madebefore">Or only sets made before <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="r-madebefore"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="r-uly">Useful life <span class="hint">years</span></label>
+          <div class="inp has-suf"><input type="number" id="r-uly" min="0" max="200" step="1"><span class="suf">yr</span></div>
+        </div>
+        <div class="field">
+          <label for="r-ulh">or <span class="hint">running hours</span></label>
+          <div class="inp has-suf"><input type="number" id="r-ulh" min="0" max="10000000" step="1"><span class="suf">h</span></div>
+        </div>
+        <div class="field">
+          <label for="r-capture">Min RECD capture <span class="hint">%</span></label>
+          <div class="inp has-suf"><input type="number" id="r-capture" min="0" max="100" step="1"><span class="suf">%</span></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-order">Order dated</label>
+          <div class="inp"><input type="date" id="r-order"></div>
+        </div>
+        <div class="field">
+          <label for="r-days">Comply within <span class="hint">days from the order; 0 if not known</span></label>
+          <div class="inp has-suf"><input type="number" id="r-days" min="0" max="36500" step="1"><span class="suf">days</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-note">Note</label>
+        <div class="inp"><input type="text" id="r-note"></div>
+      </div>
+      <div class="toggles">
+        <label for="r-confirmed"><input type="checkbox" id="r-confirmed"> I have checked this against the current direction of my board</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this rule</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+    </form>
+
+    <h3 class="sub">What the emission norms mean</h3>
+    <pre tabindex="0">New diesel gensets up to 800 kW are certified to CPCB IV+ at manufacture
+  G.S.R. 804(E), 3 November 2022
+Gensets above 800 kW follow separate standards
+  G.S.R. 489(E), 9 July 2002
+An in-use set's retrofit duty is set by the direction of its STATE board,
+not by a national rule — add that rule above and confirm it with your board.</pre>
+  </section>
+
+  <!-- ───────── data & settings ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Data and settings</h2>
+
+    <h3 class="sub">Your firm</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="f-name">Firm name</label>
+        <div class="inp"><input type="text" id="f-name"></div>
+      </div>
+      <div class="field">
+        <label for="f-locality">City / district</label>
+        <div class="inp"><input type="text" id="f-locality"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-note">Note <span class="hint">optional</span></label>
+      <div class="inp"><input type="text" id="f-note"></div>
+    </div>
+
+    <h3 class="sub">Reminder tiers for dated renewals</h3>
+    <p class="hint">Days before a date — the consent, the RECD deadline, the service-by-date clock. Defaults are 90, 30 and 7. This tool's convention; set your own.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="t-notice">First reminder</label>
+        <div class="inp has-suf"><input type="number" id="t-notice" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="t-warn">Second reminder</label>
+        <div class="inp has-suf"><input type="number" id="t-warn" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="t-urgent">Final reminder</label>
+        <div class="inp has-suf"><input type="number" id="t-urgent" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Default service schedule</h3>
+    <p class="hint">Used for a genset that names no schedule of its own. These are an operational convention — your engine maker's schedule is the real one. Set it per genset where it differs.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="sd-hours">Every</label>
+        <div class="inp has-suf"><input type="number" id="sd-hours" min="1" max="100000" step="1"><span class="suf">h</span></div>
+      </div>
+      <div class="field">
+        <label for="sd-months">Or every</label>
+        <div class="inp has-suf"><input type="number" id="sd-months" min="1" max="1200" step="1"><span class="suf">mo</span></div>
+      </div>
+      <div class="field">
+        <label for="sd-notice">Warn within</label>
+        <div class="inp has-suf"><input type="number" id="sd-notice" min="0" max="100000" step="1"><span class="suf">h</span></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save these settings</button>
+      <button class="btn ghost" type="button" id="settings-reset">Back to the defaults</button>
+    </div>
+
+    <h3 class="sub">Export</h3>
+    <p class="hint">The data file itself is your backup — copy it. These CSVs are for carrying a record to a spreadsheet or a board. The log CSV marks superseded lines and carries each line's hash.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/fleet.csv" download="dg-fleet.csv">Fleet summary (CSV)</a>
+      <a class="btn ghost" href="api/log.csv" download="dg-log.csv">Whole log (CSV)</a>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file, written with owner-only permissions and written atomically so an interrupted write cannot corrupt it. No certificate, consent or test report is uploaded — each record holds a reference to where you keep the paper.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Boards and portals</h3>
+    <p class="hint">This tool has no connection to any government system and never contacts one. Plain text to copy into your own browser.</p>
+    <pre tabindex="0">Central Pollution Control Board            https://cpcb.nic.in
+Your State Pollution Control Board's DG-set / RECD page is where your
+retrofit rule and your Consent to Operate actually come from.</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your log stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

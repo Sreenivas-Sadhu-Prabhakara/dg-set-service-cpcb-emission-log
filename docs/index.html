@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>DG Set Service &amp; CPCB Emission Log · Open MSME</title>
+<meta name="description" content="A free, offline, single-binary tool for diesel-generator AMC and O&amp;M firms: an append-only running-hour and fuel log per genset, service due on hours and months at once, the SPCB RECD retrofit duty worked out from size, age and hours, and Consent-to-Operate renewal tracked against the 2026 rules.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DG Service &amp; Emission Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Diesel-generator AMC &amp; O&amp;M · India</p>
+    <h1>DG set service, running hours and CPCB emission compliance in one log</h1>
+    <p class="lede">A genset AMC firm tracks running hours for service, emission and noise norms for the Pollution Control Board, and the site's Consent to Operate — and a breach now draws CPCB action. When all of that lives in a notebook, the set that lapses is the one nobody was watching. This keeps every genset in one append-only log, on your own machine.</p>
+    <div class="who">
+      <span class="pill">Genset AMC and O&amp;M firms</span>
+      <span class="pill reg">CPCB IV+ G.S.R. 804(E)/2022 · RECD state directions · Consent G.S.R. 63(E)/2026</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>Each diesel generator gets a record: its make, model, rated capacity in kW, the date it was made, the state it runs in, and where its papers are kept. Around that, the tool does four things.</p>
+
+    <p><strong>It keeps an append-only running-hour and fuel log.</strong> Every hour-meter reading and every service goes in as a dated line. There is no edit and no delete: a mistake is put right by a <em>correction</em> that supersedes the old line, which stays visible, struck through. Current hours and every total are worked out by replaying the lines that still stand — never stored and mutated — so a correction entered a week late gives exactly the same answer as one entered in order. Each line is hash-chained (SHA-256 over the line before it and its own contents, under a versioned canonical form), and the tool can re-walk the chain and name the first line that was altered outside it. This matters because a genset's useful life ends at a running-hour count a regulator may reconcile.</p>
+
+    <p><strong>It schedules service on two clocks at once.</strong> A service falls due so many running hours since the last one, OR so many months, whichever comes first — and the tool takes the worse of the two. A set serviced last month that has since clocked past its hours interval reads overdue; so does a set barely run but a year past its date. Where a clock cannot be judged — no service on record, no hour reading, an hour meter that went backwards — it says so, and never reads as "serviced".</p>
+
+    <p><strong>It works out the RECD retrofit duty.</strong> From the set's size, age and running hours, against the direction loaded for its <em>state</em>, it says whether a Retrofit Emission Control Device is required, by when, or whether the set is outside the rule on size or vintage, or past its useful life. Where no rule is loaded for a set's state, it says <strong>check your board</strong> — it never reads as "not required", because an authoritative-looking "no duty" would be worse than an honest "not known".</p>
+
+    <p><strong>It tracks the Consent to Operate.</strong> Under the 2026 amendment a consent stays valid until cancelled, with a one-time fee covering 5 to 25 years; older consents often still print a fixed validity date. The tool keeps three separate dates — granted, printed-valid-until, fee-paid-until — and watches whichever the owner recorded, saying plainly when no renewal date is tracked rather than letting a blank read as all-clear.</p>
+
+    <h2>Who it's for</h2>
+    <p>Diesel-generator <strong>AMC and O&amp;M firms</strong> in India — the people who service other businesses' gensets and carry the compliance paperwork for them. It is just as useful for a single site with two or three sets: each set carries its own hours, its own service clock and its own retrofit standing, and the fleet view shows which ones need attention first.</p>
+
+    <h2>A worked example</h2>
+    <p class="note">The figures below are <strong>made up</strong> to show the shape of an answer. The tool starts empty; you type in your own gensets and readings. Do not copy these numbers.</p>
+    <pre tabindex="0">Genset  dg-plant-a-1   400 kW   made 2015-01-01   Maharashtra
+  Running hours   12,500 h   (last read 2026-11-20)
+  Service         overdue by 300 running hours   (last service at 11,700 h)
+  RECD / retrofit REQUIRED  — in scope (400 kW, 11 yr old, within useful life),
+                  no device recorded; fit a certified RECD (min 70% capture)
+                  by 2027-01-19   [rule: Maharashtra, order 2026-10-21 — UNCONFIRMED]
+  Consent         83 days left   (fee paid until 2027-03-15)</pre>
+    <p>The retrofit deadline here is the order date (21 October 2026) plus the 90 days the Maharashtra direction gives — and it is stamped <em>unconfirmed</em> until you have checked the rule against the current direction of your own board.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Figures and citations live in one file, <code>internal/dgset/params.go</code>, and every state rule carries its own source and order date. The tool computes; it does not assert a rule you have not confirmed.</p>
+    <table class="breakdown">
+      <thead><tr><th>What</th><th>Basis</th></tr></thead>
+      <tbody>
+        <tr><td>New diesel gensets up to 800 kW are certified to CPCB IV+ at manufacture</td><td>G.S.R. 804(E), 3 November 2022</td></tr>
+        <tr><td>Gensets above 800 kW follow separate emission standards</td><td>G.S.R. 489(E), 9 July 2002</td></tr>
+        <tr><td>An in-use set's retrofit duty (RECD / conversion / replacement) is set by the direction of its <strong>state</strong> board — size band, vintage and deadline differ by state</td><td>State Pollution Control Board directions (seeded for Maharashtra, Assam, Uttarakhand, Karnataka; see below)</td></tr>
+        <tr><td>Common useful-life framing: a set more than five years old and within useful life (15 years or 50,000 running hours, whichever is earlier)</td><td>CPCB / SPCB directions (Maharashtra, Meghalaya, Uttarakhand)</td></tr>
+        <tr><td>A Consent to Operate, once granted, stays valid until cancelled; a one-time fee may cover 5 to 25 years; older consents may still print a fixed validity date</td><td>Consent Guidelines as amended by G.S.R. 63(E), 23 January 2026</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The seeded state rules</h3>
+    <p>Four retrofit directions are shipped as a starting point, each with its source and order date, each starting <strong>unconfirmed</strong>:</p>
+    <ul>
+      <li><strong>Maharashtra</strong> — 61 to 800 kW, 90 days from an order dated 21 October 2026 (MPCB revised directions).</li>
+      <li><strong>Assam</strong> — 61 to 800 kW, from a notification dated 26 November 2026; 180 days in non-attainment cities, one year elsewhere (the seeded figure is the one-year case).</li>
+      <li><strong>Uttarakhand</strong> — 19 to 800 kW made before 1 July 2023, 6 months, from a notice dated 17 November 2026.</li>
+      <li><strong>Karnataka</strong> — 61 to 800 kW, KSPCB order; no dated compliance deadline is seeded, because one could not be sourced — you enter the window from your board's order.</li>
+    </ul>
+    <p>States with no shipped rule — including the Delhi-NCR generator rules of the Commission for Air Quality Management, which could not be settled from a source — are left out on purpose. A genset in such a state reports <em>no rule loaded, check your board</em>, never a reassuring "not required". You add the rule for your state and confirm it.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o dg-set-service-cpcb-emission-log .
+./dg-set-service-cpcb-emission-log
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./dg-set-service-cpcb-emission-log -addr 127.0.0.1:8137 -data ~/dg-fleet.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your gensets, the append-only log, your state rules and your settings. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt the log. Back it up by copying that one file; an empty or truncated file is refused on start rather than opened as a new, empty register.</p>
+    <p><strong>No certificate, consent or test report is ever uploaded or stored.</strong> Each record holds a <em>reference</em> to where the paper is kept: a path or a note in your own words. Nothing else leaves your machine — the interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong>: no account, no telemetry, no update check, no third-party script or font, no connection to any pollution-board portal.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>This is a planning and record aid. It is not legal advice, it is not a filing service, it submits nothing on your behalf, and it is connected to no government system. It knows only what you typed in: a genset you did not add cannot appear, and a reading you did not enter is not counted.</p>
+      <p><strong>Every retrofit rule starts unconfirmed, and a verdict from an unconfirmed rule is stamped so.</strong> Confirm a rule only once you have checked it against the current direction of your own State Pollution Control Board. Running hours are kept in whole hours — fine for the 50,000-hour useful-life threshold, but read your own meter for a finer figure. The service intervals are an operational convention; your engine maker's schedule is the real one.</p>
+      <p>Confirm every date, size band, deadline and consent rule with the authority named against it — your State Pollution Control Board, the CPCB, and your engine maker — before you act on anything here.</p>
+    </div>
+
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, offline tools for micro and small businesses. MIT licensed.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
